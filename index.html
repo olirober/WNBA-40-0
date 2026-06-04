@@ -1,0 +1,299 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WNBA 40-0</title>
+    <style>
+        :root {
+            --bg: #080808;
+            --panel: #121212;
+            --panel2: #1a1a1a;
+            --text: #f5f5f5;
+            --muted: #9d9d9d;
+            --orange: #ff7a00;
+            --green: #39ff88;
+            --red: #ff4d5a;
+            --border: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(180deg, #050505, #101010);
+            color: var(--text);
+            font-family: Inter, system-ui, sans-serif;
+            min-height: 100vh;
+        }
+        .container {
+            width: min(1200px, 95%);
+            margin: auto;
+            padding: 24px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+        .logo span { color: var(--orange); }
+        .subtitle { color: var(--muted); margin-top: 8px; }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, .4);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: .25s;
+        }
+        .primary {
+            background: var(--orange);
+            color: black;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+        .primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(255, 122, 0, .4);
+        }
+        .secondary {
+            background: #222;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 1rem;
+            border: 1px solid #333;
+        }
+        .secondary:hover { background: #333; border-color: var(--orange); }
+        button:disabled { opacity: .3; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .center { text-align: center; }
+        .round-display { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
+        
+        .slot-machine-box {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--orange);
+            background: #000;
+            border: 2px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .player-card {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .player-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+        .player-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .player-name { font-weight: 900; font-size: 1.15rem; }
+        .player-meta { color: var(--muted); font-size: .9rem; }
+        .stat-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+        .stat-box { background: #0d0d0d; border-radius: 8px; text-align: center; padding: 8px; }
+        .stat-label { font-size: .7rem; color: var(--muted); }
+        .stat-value { font-weight: 800; }
+        
+        .roster-grid { display: flex; flex-direction: column; gap: 10px; }
+        .roster-item {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .roster-name { font-weight: 800; }
+        .roster-meta { color: var(--orange); font-size: .85rem; font-weight: 700; }
+        
+        .summary-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .summary-box { background: #161616; border: 1px solid #252525; border-radius: 12px; padding: 12px; text-align: center; }
+        .summary-box h3 { color: var(--orange); font-size: .9rem; margin-bottom: 4px; }
+        .summary-box div { font-weight: 800; font-size: 1.1rem; }
+        
+        .result-screen { display: none; margin-top: 20px; }
+        .result-title { font-size: clamp(3rem, 8vw, 5rem); font-weight: 900; text-align: center; }
+        .record { text-align: center; font-size: 2rem; margin: 15px 0; font-weight: 800; }
+        .threshold-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .threshold-table th, .threshold-table td { border: 1px solid #2b2b2b; padding: 12px; text-align: center; }
+        .pass { color: var(--green); font-weight: 800; }
+        .fail { color: var(--red); font-weight: 800; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">WNBA <span>40-0</span></div>
+            <div class="subtitle">Draft 5 legends. Stats visible. One skip allowed. Hit the targets to sweep.</div>
+        </header>
+        
+        <div class="grid">
+            <div class="card">
+                <div class="round-display">Draft Choice: <span id="roundNumber">1</span> / 5</div>
+                <div id="slotWindow" class="slot-machine-box">ROLL AN ERA</div>
+                <div class="center" style="display:flex; justify-content:center; gap:12px;">
+                    <button id="rollBtn" class="primary">SPIN ERA</button>
+                    <button id="skipBtn" class="secondary" disabled>SKIP ERA (1 LEFT)</button>
+                </div>
+                <div id="playerCards" class="cards-list"></div>
+            </div>
+            
+            <div class="card">
+                <h2 style="margin-bottom: 15px;">Your Lineup</h2>
+                <div id="roster" class="roster-grid">
+                    <div style="color:var(--muted); text-align:center; padding: 40px 0;">No players drafted yet.</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 15px;">Team Accumulated Stats</h2>
+            <div class="summary-grid">
+                <div class="summary-box"><h3>PTS</h3><div id="ptsTotal">0.0</div></div>
+                <div class="summary-box"><h3>TRB</h3><div id="trbTotal">0.0</div></div>
+                <div class="summary-box"><h3>AST</h3><div id="astTotal">0.0</div></div>
+                <div class="summary-box"><h3>STL</h3><div id="stlTotal">0.0</div></div>
+                <div class="summary-box"><h3>BLK</h3><div id="blkTotal">0.0</div></div>
+            </div>
+        </div>
+        
+        <div id="resultScreen" class="card result-screen"></div>
+    </div>
+
+    <script>
+        const eras = ["1990s", "2000s", "2010s", "2020s"];
+        const roster = [];
+        let currentEra = null;
+        let skipAvailable = true;
+
+        // Tightened thresholds for 5 players to make a 40-0 season extremely challenging
+        const THRESHOLDS = { pts: 104.5, trb: 41.5, ast: 25.5, stl: 8.8, blk: 7.2 };
+
+        const players = [
+            { name: "Cynthia Cooper", era: "1990s", year: 1998, pos: "SG", pts: 22.7, trb: 3.3, ast: 5.0, stl: 1.3, blk: 0.3 },
+            { name: "Sheryl Swoopes", era: "1990s", year: 2000, pos: "SF", pts: 18.3, trb: 6.3, ast: 4.0, stl: 2.8, blk: 0.7 },
+            { name: "Lisa Leslie", era: "1990s", year: 1998, pos: "C", pts: 24.4, trb: 11.2, ast: 2.4, stl: 1.4, blk: 2.6 },
+            { name: "Tina Thompson", era: "1990s", year: 1998, pos: "PF", pts: 18.7, trb: 7.3, ast: 1.6, stl: 1.1, blk: 0.8 },
+            { name: "Teresa Weatherspoon", era: "1990s", year: 1997, pos: "PG", pts: 11.3, trb: 4.7, ast: 7.9, stl: 2.7, blk: 0.2 },
+            { name: "Yolanda Griffith", era: "1990s", year: 1999, pos: "C", pts: 20.8, trb: 10.5, ast: 2.0, stl: 1.8, blk: 1.6 },
+            { name: "Chamique Holdsclaw", era: "1990s", year: 2000, pos: "SF", pts: 19.9, trb: 8.9, ast: 2.1, stl: 1.6, blk: 0.9 },
+            
+            { name: "Diana Taurasi", era: "2000s", year: 2006, pos: "SG", pts: 25.3, trb: 4.1, ast: 4.1, stl: 1.1, blk: 0.7 },
+            { name: "Tamika Catchings", era: "2000s", year: 2006, pos: "SF", pts: 19.3, trb: 8.0, ast: 3.7, stl: 2.9, blk: 1.1 },
+            { name: "Lauren Jackson", era: "2000s", year: 2007, pos: "PF", pts: 23.0, trb: 9.7, ast: 2.3, stl: 1.6, blk: 2.0 },
+            { name: "Sue Bird", era: "2000s", year: 2009, pos: "PG", pts: 12.8, trb: 2.1, ast: 5.8, stl: 1.3, blk: 0.1 },
+            { name: "Becky Hammon", era: "2000s", year: 2007, pos: "PG", pts: 19.5, trb: 2.6, ast: 5.0, stl: 1.3, blk: 0.1 },
+            { name: "Swin Cash", era: "2000s", year: 2002, pos: "SF", pts: 18.3, trb: 8.6, ast: 2.1, stl: 1.3, blk: 0.7 },
+            { name: "Katie Smith", era: "2000s", year: 2001, pos: "SG", pts: 23.1, trb: 4.1, ast: 3.2, stl: 1.4, blk: 0.2 },
+            { name: "Deanna Nolan", era: "2000s", year: 2009, pos: "SG", pts: 16.9, trb: 3.8, ast: 3.6, stl: 1.5, blk: 0.3 },
+            
+            { name: "Maya Moore", era: "2010s", year: 2014, pos: "SF", pts: 23.9, trb: 8.1, ast: 3.4, stl: 1.9, blk: 0.6 },
+            { name: "Candace Parker", era: "2010s", year: 2013, pos: "PF", pts: 17.9, trb: 8.7, ast: 3.8, stl: 1.3, blk: 1.8 },
+            { name: "Brittney Griner", era: "2010s", year: 2014, pos: "C", pts: 20.1, trb: 7.6, ast: 0.8, stl: 0.7, blk: 3.8 },
+            { name: "Elena Delle Donne", era: "2010s", year: 2019, pos: "PF", pts: 19.5, trb: 8.3, ast: 2.2, stl: 1.3, blk: 1.2 },
+            { name: "Sylvia Fowles", era: "2010s", year: 2017, pos: "C", pts: 18.9, trb: 10.4, ast: 1.5, stl: 1.3, blk: 2.0 },
+            { name: "Nneka Ogwumike", era: "2010s", year: 2016, pos: "PF", pts: 19.7, trb: 9.1, ast: 2.1, stl: 1.9, blk: 0.8 },
+            { name: "Skylar Diggins-Smith", era: "2010s", year: 2014, pos: "PG", pts: 20.1, trb: 3.2, ast: 5.0, stl: 1.3, blk: 0.3 },
+            { name: "Lindsay Whalen", era: "2010s", year: 2011, pos: "PG", pts: 14.9, trb: 4.2, ast: 5.8, stl: 1.1, blk: 0.2 },
+            
+            { name: "A'ja Wilson", era: "2020s", year: 2024, pos: "PF", pts: 26.9, trb: 11.9, ast: 2.3, stl: 1.8, blk: 2.6 },
+            { name: "Breanna Stewart", era: "2020s", year: 2023, pos: "PF", pts: 23.0, trb: 9.3, ast: 3.8, stl: 1.6, blk: 1.6 },
+            { name: "Caitlin Clark", era: "2020s", year: 2025, pos: "PG", pts: 19.2, trb: 5.7, ast: 8.4, stl: 1.3, blk: 0.7 },
+            { name: "Napheesa Collier", era: "2020s", year: 2024, pos: "SF", pts: 20.4, trb: 9.7, ast: 3.4, stl: 1.9, blk: 1.4 },
+            { name: "Sabrina Ionescu", era: "2020s", year: 2023, pos: "SG", pts: 17.0, trb: 5.6, ast: 5.4, stl: 1.0, blk: 0.3 },
+            { name: "Alyssa Thomas", era: "2020s", year: 2023, pos: "PF", pts: 15.5, trb: 9.9, ast: 7.9, stl: 1.8, blk: 0.6 },
+            { name: "Jewell Loyd", era: "2020s", year: 2023, pos: "SG", pts: 24.7, trb: 4.7, ast: 3.4, stl: 1.2, blk: 0.3 }
+        ];
+
+        const rollBtn = document.getElementById("rollBtn");
+        const skipBtn = document.getElementById("skipBtn");
+        const slotWindow = document.getElementById("slotWindow");
+        const playerCards = document.getElementById("playerCards");
+        const rosterDiv = document.getElementById("roster");
+        const roundNumber = document.getElementById("roundNumber");
+        const resultScreen = document.getElementById("resultScreen");
+
+        function spinEra() {
+            if (roster.length >= 5) return;
+            rollBtn.disabled = true;
+            skipBtn.disabled = true;
+            playerCards.innerHTML = "";
+            
+            let count = 0;
+            const interval = setInterval(() => {
+                slotWindow.textContent = eras[Math.floor(Math.random() * eras.length)].toUpperCase();
+                count++;
+                if (count > 15) {
+                    clearInterval(interval);
+                    currentEra = eras[Math.floor(Math.random() * eras.length)];
+                    slotWindow.textContent = currentEra + " ERA";
+                    renderCards(currentEra);
+                    if (skipAvailable) skipBtn.disabled = false;
+                }
+            }, 80);
+        }
+
+        function useSkip() {
+            if (!skipAvailable || roster.length >= 5) return;
+            skipAvailable = false;
+            skipBtn.textContent = "SKIP USED";
+            skipBtn.disabled = true;
+            spinEra(); // Instantly triggers a fresh era spin
+        }
+
+        function renderCards(era) {
+            const draftedNames = roster.map(p => p.name);
+            const available = players.filter(p => p.era === era && !draftedNames.includes(p.name));
+            playerCards.innerHTML = "";
+            
+            if (available.length === 0) {
+                playerCards.innerHTML = `<div style="text-align:center;color:var(--muted)">No players left in this Era. Spin again!</div>`;
+                rollBtn.disabled = false;
+                return;
+            }
+
+            // Shuffle and pick 3 random options from that era
+            const shuffled = available.sort(() => 0.5 - Math.random()).slice(0, 3);
+
+            shuffled.forEach(player => {
+                const card = document.createElement("div");
+                card.className = "player-card";
+                card.innerHTML = `
+                    <div class="player-top">
+                        <div>
+                            <span class="player-name">${player.name}</span>
+                            <span class="player-meta"> (${player.pos} • '${String(player.year).substring(2)})</span>
+                        </div>
+                        <span style="color:var(--orange); font-weight:700; font-size:0.85rem;">${player.era}
